@@ -7,7 +7,7 @@ Version `0.6.3` extends the existing toolkit rather than introducing another des
 打开 DSH 的 ZCode 工具箱，在「账号管理 · Z·SWITCH」中展开所选账号的登录说明。在运行 DSH 的电脑上执行命令，选择与该账号匹配的 Z.ai 或智谱 BigModel 登录页面。每个独立账号首次使用都需要这个步骤。账号顺序、主选账号和自动换号设置沿用原有记录。
 
 ```sh
-npx --yes dsh-zcode-plan-bridge@0.7.0 login --account ACCOUNT_ID --provider zai
+npx --yes dsh-zcode-plan-bridge@0.7.1 login --account ACCOUNT_ID --provider zai
 ```
 
 若 DSH 使用自定义 `DSH_HOME`，请在登录终端设置相同的目录。使用自定义安装路径时，可通过 `--cli-path` 和 `--zswitch-path` 指定与 DSH 相同的 ZCode 桌面内核与 Z·SWITCH。

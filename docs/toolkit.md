@@ -1,6 +1,6 @@
 # ZCode toolkit / ZCode 工具箱
 
-ZCode Plan Bridge 0.7.0
+ZCode Plan Bridge 0.7.1
 
 ## 使用
 

@@ -4,7 +4,7 @@ DSH 通过 ZCode 的 app-server 使用原生会话。ZCode 负责登录、模型
 
 ## 安装和升级
 
-在 DSH Desktop 的插件管理中安装发行页的 `.tgz`。Web 可运行 `dsh plugin --profile web add dsh-zcode-plan-bridge@0.7.0`。升级前先让正在执行的任务结束。
+在 DSH Desktop 的插件管理中安装发行页的 `.tgz`。Web 可运行 `dsh plugin --profile web add dsh-zcode-plan-bridge@0.7.1`。升级前先让正在执行的任务结束。
 
 独立模式从 0.6.x 升级后，为每个参与轮换的账号重新授权一次。账号顺序和自动换号设置沿用原记录。工具箱的账号卡片给出登录命令。ZCode 打开浏览器时，请核对账号和提供商后再授权。[账号登录与轮换](zswitch-accounts.md)
 

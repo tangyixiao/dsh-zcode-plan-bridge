@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1
+
+- Fail before generation with an actionable `INVALID_CONFIG` diagnostic when `session/create` explicitly returns an empty native model catalog (`settings.model.available = []`), explaining that newer ZCode Desktop kernels (such as bundled CLI `0.18.0`) deliver `account:*` provider configuration from the Desktop host.
+- Mark empty native catalogs, missing channel models, and catalog probe failures as explicit `FAIL:` hard failures (`ok: false`, exit code `1`) in `doctor`, `models`, and `turn`, with consistent structured `--json` status fields and host-fed cause guidance.
+- Report an empty read native catalog truthfully in the DSH toolkit instead of showing static fallback entries or "catalog not read yet".
+
 ## 0.7.0
 
 - Sign in to each independent DSH profile once through ZCode. Existing account order and rotation settings carry forward. ZCode handles authentication in its own process.
