@@ -136,7 +136,7 @@ export function createToolkitClient(React) {
           h('div', { style: { ...row, justifyContent: 'space-between' } }, h('strong', { style: { overflowWrap: 'anywhere' } }, `${item.id === a.activeId ? '● ' : ''}${item.name}`), h('span', { style: small }, item.provider)),
           a.mode === 'independent' ? h('details', null, h('summary', null, t('accountLogin')), h('p', { style: small }, t('accountLoginProvider')),
             ...(['zai', 'bigmodel'].includes(item.provider) ? [item.provider] : ['zai', 'bigmodel']).map(provider =>
-              h('pre', { key: provider, style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, `npx --yes dsh-zcode-plan-bridge@0.7.0 login --account ${item.id} --provider ${provider}`))) : null,
+              h('pre', { key: provider, style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, `npx --yes dsh-zcode-plan-bridge@0.7.1 login --account ${item.id} --provider ${provider}`))) : null,
           a.mode === 'independent' && item.profileLogin ? h('p', { style: small }, t(item.profileLogin === 'recorded' ? 'loginRecorded' : item.profileLogin === 'required' ? 'loginRequired' : 'credentialUnavailable')) : null,
           (item.expired && (a.mode === 'shared' || (a.following && item.id === a.desktopId))) || a.exhausted.includes(item.id) ? h('p', { style: small }, t(a.exhausted.includes(item.id) ? 'accountExhausted' : 'accountExpired')) : null,
           h('div', { style: row }, button('accountSwitch', () => act('select', { id: item.id }), item.id === a.activeId && !a.following), button('accountQuota', () => act('quota', { id: item.id })), button('accountUpdate', () => act('update', { id: item.id })),
