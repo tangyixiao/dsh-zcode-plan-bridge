@@ -36,7 +36,7 @@ Select the ZCode CLI provider in DSH and set `accountMode: start-plan` for Start
 | Node.js | `>=22` |
 | Development | [Open issues](https://github.com/tangyixiao/dsh-zcode-plan-bridge/issues?q=is%3Aissue+is%3Aopen) · [CI](https://github.com/tangyixiao/dsh-zcode-plan-bridge/actions) |
 
-A readable catalog, a loaded plugin and successful inference are separate facts. Preserve an existing `0.6.0-community.*` preview installation rather than replacing it with a stable channel.
+A readable catalog, a loaded plugin and successful inference are separate facts. On newer ZCode Desktop kernels where `account:*` provider config is delivered by the Desktop host (such as bundled CLI `0.18.0`), a standalone-spawned `app-server` can return an empty catalog; `doctor` and `models` report that as a hard failure and DSH stops before generation with an `INVALID_CONFIG` empty-catalog diagnostic. Preserve an existing `0.6.0-community.*` preview installation rather than replacing it with a stable channel.
 
 [Native Retry guide](community/README.md)
 

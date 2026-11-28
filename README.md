@@ -36,7 +36,7 @@ dsh plugin --profile web add dsh-zcode-plan-bridge@0.7.0
 | Node.js | `>=22` |
 | 开发状态 | [Open issues](https://github.com/tangyixiao/dsh-zcode-plan-bridge/issues?q=is%3Aissue+is%3Aopen) · [CI](https://github.com/tangyixiao/dsh-zcode-plan-bridge/actions) |
 
-模型目录可读、插件加载成功和真实生成成功是不同证据。保留现有 `0.6.0-community.*` 预览安装；不要用稳定渠道覆盖它。
+模型目录可读、插件加载成功和真实生成成功是不同证据。若 ZCode 桌面端新内核改为由桌面主程序投喂 `account:*` 账号配置（例如 CLI `0.18.0`），独立启动的 `app-server` 可能返回空目录，此时 `doctor` / `models` 会将其标为硬失败，对话会在发送生成请求前以 `INVALID_CONFIG` 提示目录为空。保留现有 `0.6.0-community.*` 预览安装；不要用稳定渠道覆盖它。
 
 [详细使用、配置与故障排查](docs/guide.zh-CN.md) · [原生 Retry 说明](community/README.md)
 

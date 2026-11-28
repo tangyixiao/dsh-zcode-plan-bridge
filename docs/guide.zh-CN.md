@@ -18,6 +18,8 @@ DSH 通过 ZCode 的 app-server 使用原生会话。ZCode 负责登录、模型
 
 ## 诊断
 
-`dsh-zcode-plan-bridge status` 查看本机状态，`models` 查询原生模型目录。分享问题时使用 `doctor --share`。遇到登录提示，先确认运行 DSH 的电脑和登录账号。模型目录、会话建立与模型实际回答是三个可分别验证的步骤。
+`dsh-zcode-plan-bridge status` 查看本机状态，`models` 查询原生模型目录，`doctor` 把原生目录为空或缺少所选通道模型标为硬失败（退出码 `1`）。分享问题时使用 `doctor --share`。遇到登录提示，先确认运行 DSH 的电脑和登录账号。模型目录、会话建立与模型实际回答是三个可分别验证的步骤。
+
+若 ZCode 桌面端已升级到改为由桌面主程序投喂账号配置的新内核（例如随 Desktop 3.19.1 提供的 CLI `0.18.0`，需要桌面端调用 `provider/updateAccountConfig` 并代答运行时请求头），独立启动的 `app-server` 无法自行拿到 `account:*` 套餐目录：未配置个人 API 提供商时 `settings.model.available` 为空，DSH 首轮会在发送生成请求前以 `INVALID_CONFIG` 明确提示目录为空，`doctor` 与 `models` 也会直接报硬失败。
 
 [工具箱](toolkit.md) · [维护说明](maintenance.md) · [许可证](../LICENSE)

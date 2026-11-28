@@ -20,6 +20,8 @@ test('client validates state identity and creates closed scoped actions', () => 
   assert.deepEqual(makeAction(state, 'settings', { hiddenModels: ['glm'] }).patch.hiddenModels, ['glm'])
   assert.ok(messages.zh.title.includes('ZCode'))
   assert.ok(messages.en.title.includes('ZCode'))
+  assert.ok(messages.zh.emptyCatalog.includes('doctor'))
+  assert.ok(messages.en.emptyCatalog.includes('doctor'))
 })
 test('client contributes the existing DSH config seat and disposes through host lifetimes', () => {
   const registrations = []
