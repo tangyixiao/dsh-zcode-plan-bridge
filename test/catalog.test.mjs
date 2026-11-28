@@ -205,3 +205,50 @@ test('a Start Plan child inherits the native data root and excludes host auth ov
     args: ['app-server', '--surface', 'terminal', '--no-color'], cwd: dir, root: dir, present: ['BRIDGE_TEST_ALLOWED'],
   })
 })
+
+test('explicitly empty native catalog fails before generation with an actionable INVALID_CONFIG diagnostic', async () => {
+  for (const accountMode of ['standalone', 'start-plan']) {
+    const frames = []
+    const emptyCreated = {
+      session: { sessionId: `empty-${accountMode}` },
+      settings: { model: { available: [] } },
+    }
+    const adapter = harness((message, reply) => {
+      frames.push(message.method)
+      reply(message.method === 'session/create' ? emptyCreated : {})
+    }, { accountMode })
+    await assert.rejects(
+      adapter.ensureSession('dsh', 'GLM-5.3-Flash', undefined, 'max'),
+      (error) => error?.code === 'INVALID_CONFIG'
+        && /模型或推理设置失败/.test(error.message)
+        && /原生模型目录为空/.test(error.message)
+        && /桌面端投喂/.test(error.message)
+        && /doctor/.test(error.message),
+    )
+    assert.deepEqual(frames, ['session/create', 'session/close'])
+    assert.equal(adapter.sessions.size, 0)
+    assert.deepEqual(adapter.catalog, [])
+  }
+})
+
+test('rejected session/setModel after an empty native catalog retains the empty-catalog INVALID_CONFIG hint', async () => {
+  const frames = []
+  const emptyWithCurrent = {
+    session: { sessionId: 'empty-2', model: { providerId: 'zai-api', modelId: 'GLM-5.3-Flash' } },
+    settings: { model: { available: [] } },
+  }
+  const adapter = harness((message, reply) => {
+    frames.push(message.method)
+    if (message.method === 'session/create') reply(emptyWithCurrent)
+    else if (message.method === 'session/setModel') reply(undefined, 'unknown provider zai-api')
+    else reply({})
+  })
+  await assert.rejects(
+    adapter.ensureSession('dsh', 'GLM-5.3-Flash', undefined, 'max'),
+    (error) => error?.code === 'INVALID_CONFIG'
+      && /原生模型目录为空/.test(error.message)
+      && /桌面端投喂/.test(error.message),
+  )
+  assert.deepEqual(frames, ['session/create', 'session/subscribe', 'session/setMode', 'session/setModel', 'session/close'])
+  assert.equal(adapter.sessions.size, 0)
+})

@@ -193,3 +193,12 @@ test('a reused session refuses sending when a requested effort change is rejecte
   assert.deepEqual(frames, ['session/setModel'])
   assert.equal(session.reasoningLevel, 'low')
 })
+
+test('toolkit state reports an empty standalone native catalog honestly instead of showing static fallback models', async t => {
+  const { runtime, adapter, change } = harness(t)
+  change({ cliModels: [] })
+  adapter.catalog = []
+  const state = await runtime.state()
+  assert.equal(state.modelSource, 'cli')
+  assert.deepEqual(state.models, [])
+})
