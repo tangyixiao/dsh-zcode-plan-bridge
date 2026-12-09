@@ -21,7 +21,7 @@
 Desktop: install the release `.tgz` through Extensions → Plugin Management → Add Plugin. For a Web profile you explicitly control:
 
 ```sh
-dsh plugin --profile web add dsh-zcode-plan-bridge@0.7.1
+dsh plugin --profile web add dsh-zcode-plan-bridge@0.7.2
 ```
 
 Select the ZCode CLI provider in DSH and set `accountMode: start-plan` for Start Plan. When upgrading from 0.6.x, authorize each independent account once through ZCode. The toolkit shows the login command for each account. Your account order and rotation settings carry forward. [Independent account setup](docs/zswitch-accounts.md)
@@ -30,7 +30,7 @@ Select the ZCode CLI provider in DSH and set `accountMode: start-plan` for Start
 
 | Item | Current source of truth |
 | --- | --- |
-| Source version | `0.7.1` · see [package.json](package.json) |
+| Source version | `0.7.2` · see [package.json](package.json) |
 | Distribution | `npm` · [Releases](https://github.com/tangyixiao/dsh-zcode-plan-bridge/releases) |
 | DSH | `>=0.1.5 <0.3.0-0 \|\| ^0.1.5-rc.1 \|\| ^0.1.7-rc.1 \|\| ^0.2.0-rc.1 \|\| ^0.2.1-rc.1 \|\| 0.2.2-rc.1 \|\| 0.2.2-rc.3 \|\| 0.2.2-rc.5` |
 | Node.js | `>=22` |

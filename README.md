@@ -21,7 +21,7 @@
 Desktop：从发行页下载 `.tgz`，在“扩展 → 插件管理 → 添加插件”中安装。命令行示例用于你明确控制的 Web profile：
 
 ```sh
-dsh plugin --profile web add dsh-zcode-plan-bridge@0.7.1
+dsh plugin --profile web add dsh-zcode-plan-bridge@0.7.2
 ```
 
 在 DSH 选择 `ZCode CLI`，使用 Start Plan 时设置 `accountMode: start-plan`。从 0.6.x 升级后，独立模式中的每个账号需要在 ZCode 登录页授权一次。打开工具箱的账号列表，按对应账号的命令登录。原有账号顺序与自动切换设置会保留。[独立账号登录与升级](docs/zswitch-accounts.md)
@@ -30,7 +30,7 @@ dsh plugin --profile web add dsh-zcode-plan-bridge@0.7.1
 
 | 项目 | 当前依据 |
 | --- | --- |
-| 源码版本 | `0.7.1` · 以 [package.json](package.json) 为准 |
+| 源码版本 | `0.7.2` · 以 [package.json](package.json) 为准 |
 | 分发方式 | `npm` · [Releases](https://github.com/tangyixiao/dsh-zcode-plan-bridge/releases) |
 | DSH | `>=0.1.5 <0.3.0-0 \|\| ^0.1.5-rc.1 \|\| ^0.1.7-rc.1 \|\| ^0.2.0-rc.1 \|\| ^0.2.1-rc.1 \|\| 0.2.2-rc.1 \|\| 0.2.2-rc.3 \|\| 0.2.2-rc.5` |
 | Node.js | `>=22` |
