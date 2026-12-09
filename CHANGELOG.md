@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2
+
+- Sync `@types/node` and CI action updates (#45, #46).
+
 ## 0.7.1
 
 - Fail before generation with an actionable `INVALID_CONFIG` diagnostic when `session/create` explicitly returns an empty native model catalog (`settings.model.available = []`), explaining that newer ZCode Desktop kernels (such as bundled CLI `0.18.0`) deliver `account:*` provider configuration from the Desktop host.
