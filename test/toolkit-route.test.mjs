@@ -178,3 +178,27 @@ test('owner can read and mutate only with exact origin, control key and closed b
   assert.equal(forwarded.status, 200, 'authenticated Desktop forwarding strips Origin')
   assert.equal((await fetch(h.url, { headers: { 'sec-fetch-site': 'cross-site' } })).status, 403)
 })
+
+test('DSH 0.3.0 HostConnectionService uses synchronous isTrustedRequest and admit when requestRejection is absent', async () => {
+  const order = []
+  const route = registeredRoute({
+    isTrustedRequest() { order.push('trust'); return true },
+    admit() { order.push('owner'); return owner },
+  })
+  const read = fakeResponse()
+  await route.handler(fakeRequest('GET'), read)
+  assert.equal(read.status, 200)
+  assert.deepEqual(order, ['trust', 'owner'])
+  route.dispose()
+
+  for (const [trust, expected] of [[() => false, 403], [() => null, 403], [() => Promise.resolve(true), 403], [() => Promise.reject(new Error('async')), 403], [() => { throw new Error('boom') }, 401]]) {
+    let admitted = 0
+    const bad = registeredRoute({ isTrustedRequest: trust, admit() { admitted++; return owner } })
+    const res = fakeResponse()
+    await bad.handler(fakeRequest('GET'), res)
+    assert.equal(res.status, expected)
+    assert.equal(admitted, 0)
+    bad.dispose()
+  }
+  await new Promise(resolve => setImmediate(resolve))
+})
