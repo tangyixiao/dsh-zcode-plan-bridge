@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.5
+
+- Qualify the ZCode provider and toolkit on DSH 0.3.0-rc.4 (Cordis 4.2.1, Schemastery 3.20.1) and include `0.3.0-rc.4` in the DSH engine and `@deepseek-ai/dsh-llm` peer ranges.
+
 ## 0.7.4
 
 - Qualify the ZCode provider and toolkit on DSH 0.3.0-rc.3 (Cordis 4.2.1, Schemastery 3.20.1) and include `0.3.0-rc.3` in the DSH engine and `@deepseek-ai/dsh-llm` peer ranges.
