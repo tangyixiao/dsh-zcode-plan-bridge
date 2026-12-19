@@ -15,6 +15,8 @@ test('owner account summaries are explicitly projected and revisions track sourc
   assert.doesNotMatch(JSON.stringify(state), /SECRET|private@example|private-id|private-hash|private\/home/)
   const changed = raw(); changed.accounts[0].updated_at = 'new'
   assert.notEqual(projectState(changed).revision, state.revision)
+  const cn = raw(); cn.accounts[0].identity.provider = 'zai_cn'
+  assert.equal(projectState(cn).accounts[0].provider, 'bigmodel')
 })
 test('malformed library state fails closed, including duplicate IDs and traversal', () => {
   for (const change of [r => r.accounts.push(r.accounts[0]), r => r.accounts[0].id = '../x', r => r.active_account_id = 'absent', r => r.accounts = null]) {
