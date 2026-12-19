@@ -5,6 +5,10 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ZSwitchAccounts } from '../lib/zswitch-accounts.js'
 import { projectState } from '../lib/zswitch.js'
+import { ZcodeAppServerAdapter } from '../lib/app-server.js'
+import { resolveOptions } from '../lib/index.js'
+import { ToolkitRuntime } from '../lib/toolkit-runtime.js'
+import { ToolkitSettingsStore } from '../lib/toolkit-state.js'
 
 function harness(t) {
   const scratch = fileURLToPath(new URL('../../work/zcode-multi-account-20261116/', import.meta.url))
@@ -241,4 +245,74 @@ test('a detached persisted independent selection cannot fall back to the shared 
   assert.equal(opts.zcodeCliPath,'')
   assert.notEqual(opts.zcodeDataBaseDir,'/shared')
   await assert.rejects(restored.prepare({...h.request('title'),purpose:'session-title'}),/account-login-required/)
+})
+
+test('concurrent toolkit state and model listing coalesce hydration instead of failing with runtime-busy', async t => {
+  const scratch = fileURLToPath(new URL('../../work/zcode-multi-account-20261116/', import.meta.url))
+  fs.mkdirSync(scratch, { recursive: true })
+  const dir = fs.mkdtempSync(path.join(scratch, 'hydrate-race-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const file = path.join(dir, 'accounts.json')
+  const baseConfig = resolveOptions({ accountMode: 'start-plan', zcodeDataBaseDir: dir })
+  const makeFixture = (accounts) => {
+    let release
+    const gate = new Promise(resolve => { release = resolve })
+    const client = {
+      assertRoot() {},
+      state: async () => {
+        await gate
+        return projectState({ ok: true, active_account_id: accounts[0] ?? null, live_hash: 'h1', accounts: accounts.map(id => ({ id, name: id, updated_at: '1', identity: { provider: 'zai' } })) })
+      },
+      command: async () => ({ switched: true }),
+      quota: async () => ({ remaining: 0 }),
+    }
+    const profiles = { activate: member => ({ managedAccount: { id: member.id, provider: 'zai', generation: 'g-' + member.id, env: { ZCODE_DATA_BASE_DIR: dir } }, zcodeCliPath: '', zcodeDataBaseDir: dir }) }
+    const adapter = new ZcodeAppServerAdapter({ options: () => baseConfig })
+    const stubNativeClient = () => {
+      adapter.client.ensureStarted = async () => {}
+      adapter.client.request = async method => method === 'session/create'
+        ? { session: { sessionId: 'probe' }, settings: { model: { available: [{ ref: { providerId: 'account:zai-start-plan', modelId: 'GLM-5.3-Flash' }, label: 'GLM-5.3-Flash', providerLabel: 'Start Plan', reasoning: { levels: [{ value: 'low' }], defaultLevel: 'low' }, properties: { inputFormat: { supportsImage: false } } }] } } }
+        : {}
+    }
+    stubNativeClient()
+    const sync = adapter.syncToolkitIdentity.bind(adapter)
+    adapter.syncToolkitIdentity = () => { sync(); stubNativeClient() }
+    const manager = new ZSwitchAccounts({ client, adapter, file, profiles, options: () => baseConfig })
+    adapter.accountController = manager
+    const runtime = new ToolkitRuntime({ adapter, options: () => baseConfig, store: new ToolkitSettingsStore(path.join(dir, 'toolkit.json')), accounts: manager })
+    t.after(() => { runtime.dispose(); adapter.dispose() })
+    return { adapter, manager, runtime, release: () => release() }
+  }
+
+  // Seed selected account 'two'.
+  const seed = makeFixture(['two'])
+  const seedState = seed.manager.state()
+  seed.release()
+  await seed.manager.action({ operation: 'select', id: 'two', revision: (await seedState).revision })
+
+  // Case 1: valid selected account — concurrent state(), hydrate(), readCatalog(), and listModels() succeed while action() stays busy.
+  const okFixture = makeFixture(['two'])
+  const statePromise = okFixture.runtime.state()
+  const hydratePromise = okFixture.manager.hydrate()
+  const catalogPromise = okFixture.adapter.readCatalog()
+  const modelsPromise = okFixture.adapter.listModels('zcode-cli')
+  await new Promise(resolve => setImmediate(resolve))
+  await assert.rejects(okFixture.manager.action({ operation: 'follow', revision: '0'.repeat(64) }), /runtime-busy/)
+  okFixture.release()
+  const [stateResult, , catalogResult, modelsResult] = await Promise.all([statePromise, hydratePromise, catalogPromise, modelsPromise])
+  assert.equal(stateResult.accounts.activeId, 'two')
+  assert.deepEqual(catalogResult.map(entry => entry.modelId), ['GLM-5.3-Flash'])
+  assert.deepEqual(modelsResult.map(model => model.id), ['GLM-5.3-Flash'])
+
+  // Case 2: missing selected account — concurrent listModels() and readCatalog() surface account-not-found, not runtime-busy.
+  const missingFixture = makeFixture(['other'])
+  const missingState = missingFixture.runtime.state()
+  const missingCatalog = missingFixture.adapter.readCatalog()
+  const missingModels = missingFixture.adapter.listModels('zcode-cli')
+  await new Promise(resolve => setImmediate(resolve))
+  missingFixture.release()
+  const settledState = await missingState
+  assert.equal(settledState.accounts.profileUnavailable, true)
+  await assert.rejects(missingCatalog, /account-not-found/)
+  await assert.rejects(missingModels, /account-not-found/)
 })
