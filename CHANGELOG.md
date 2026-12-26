@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.7
+
+- Qualify the ZCode provider and toolkit on DSH 0.3.0-rc.5 (Cordis 4.2.1, Schemastery 3.20.1) and include `0.3.0-rc.5` in the DSH engine and `@deepseek-ai/dsh-llm` peer ranges.
+
 ## 0.7.6
 
 - Coalesce concurrent `ZSwitchAccounts.hydrate()` calls to prevent `runtime-busy`, map `zcode-switch` `zai_cn` provider to `bigmodel`, and isolate the Start Plan child runtime environment (#53).
