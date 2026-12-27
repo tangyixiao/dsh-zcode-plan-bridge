@@ -215,5 +215,20 @@ test('DSH 0.3.0 HostConnectionService uses synchronous isTrustedRequest and admi
   const proxyRes = fakeResponse()
   await toolkitHandler(proxyCtx, { state: async () => ({ ok: true }), action: async () => ({}) }, 'k')(fakeRequest('GET'), proxyRes)
   assert.equal(proxyRes.status, 200)
+
+  // DSH 0.4.0-rc.1 / Cordis 4.3: associated service key uses ':' instead of '.'.
+  const colonProxyCtx = {
+    get(name) {
+      if (name === 'connection') return {
+        isTrustedRequest: () => true,
+        admit() { throw new Error('cannot get property "connection:authentication" without inject') },
+      }
+      if (name === 'connection:authentication') return { authenticate: () => owner }
+      return undefined
+    },
+  }
+  const colonRes = fakeResponse()
+  await toolkitHandler(colonProxyCtx, { state: async () => ({ ok: true }), action: async () => ({}) }, 'k')(fakeRequest('GET'), colonRes)
+  assert.equal(colonRes.status, 200)
   await new Promise(resolve => setImmediate(resolve))
 })

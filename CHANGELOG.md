@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.8
+
+- Qualify the ZCode provider and toolkit on DSH 0.4.0-rc.1 (Cordis 4.3.0, Schemastery 3.21.0), add Cordis 4.3 `connection:authentication` fallback alongside legacy `connection.authentication`, and include `0.4.0-rc.1` in the DSH engine and `@deepseek-ai/dsh-llm` peer ranges.
+
 ## 0.7.7
 
 - Qualify the ZCode provider and toolkit on DSH 0.3.0-rc.5 (Cordis 4.2.1, Schemastery 3.20.1) and include `0.3.0-rc.5` in the DSH engine and `@deepseek-ai/dsh-llm` peer ranges.
